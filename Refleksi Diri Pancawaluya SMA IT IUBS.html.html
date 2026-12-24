@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refleksi Diri Pancawaluya — SMA IT Ishlahul Ummah Boarding School</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN untuk Grafik Nilai & Tren Bulanan -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#1B365D',
+            emeraldjabar: '#2E5E4E',
+            iubspink: '#D81B60',
+            iubspinklight: '#FCE4EC',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+
+    /* Transisi halus */
+    .rubric-card {
+      transition: all 0.2s ease;
+    }
+    .rubric-card:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Print Styling untuk Unduh Laporan PDF Bulanan yang Rapi */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #CBD5E1 !important;
+      }
+      #print-report-area {
+        display: block !important;
+      }
+      #main-app-content {
+        display: none !important;
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Pengganti alert()) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Tersimpan!</span>
+  </div>
+
+  <!-- Header Utama / Sticky Topbar -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Identitas -->
+      <div class="flex items-center gap-3">
+        <!-- Wadah Logo (Klik untuk unggah Logo SMA.jpg.jpeg langsung) -->
+        <div class="relative group cursor-pointer" onclick="document.getElementById('logo-upload').click()" title="Klik untuk mengganti dengan file Logo SMA.jpg.jpeg">
+          <div id="header-logo-container" class="w-12 h-12 rounded-full border-2 border-iubspink overflow-hidden bg-white flex items-center justify-center shadow-sm">
+            <!-- Inline SVG Logo Placeholder bernuansa SMA IT Ishlahul Ummah -->
+            <svg id="default-logo-svg" viewBox="0 0 120 120" class="w-full h-full">
+              <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#D81B60" stroke-width="4"/>
+              <circle cx="60" cy="60" r="44" fill="#D81B60"/>
+              <circle cx="60" cy="60" r="38" fill="#FFFFFF"/>
+              <!-- Siluet Kubah & Menara Masjid -->
+              <rect x="38" y="42" width="6" height="32" fill="#D81B60"/>
+              <polygon points="41,34 37,42 45,42" fill="#D81B60"/>
+              <path d="M46,66 A17,17 0 0,1 80,66 Z" fill="#D81B60"/>
+              <rect x="61" y="42" width="4" height="10" fill="#D81B60"/>
+              <rect x="35" y="66" width="50" height="8" rx="1" fill="#D81B60"/>
+              <rect x="38" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="46" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="54" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="62" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="70" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <rect x="78" y="68" width="4" height="4" rx="1" fill="#FFFFFF"/>
+              <text x="60" y="25" font-size="8.5" font-weight="800" fill="#D81B60" text-anchor="middle" font-family="sans-serif">SMA-IT IU BS</text>
+              <text x="60" y="102" font-size="6.8" font-weight="700" fill="#D81B60" text-anchor="middle" font-family="sans-serif">TASIKMALAYA</text>
+            </svg>
+            <img id="custom-logo-img" class="hidden w-full h-full object-contain" alt="Logo SMA IT Ishlahul Ummah" />
+          </div>
+          <span class="absolute -bottom-1 -right-1 bg-navy text-white text-[9px] px-1.5 py-0.5 rounded-full shadow">📷</span>
+          <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-navy leading-tight">
+            Refleksi Diri Pancawaluya — Kepala Sekolah
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-600 font-medium">
+            SMA IT Ishlahul Ummah Boarding School Kota Tasikmalaya · <span class="text-iubspink font-semibold">Lisiana Depitasari, S.Pd</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Kontrol Bulan & Aksi Cepat -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-semibold text-slate-600">Periode:</span>
+          <select id="month-selector" onchange="changeMonth(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-navy focus:outline-none cursor-pointer">
+            <!-- Diisi otomatis via JS -->
+          </select>
+        </div>
+
+        <button onclick="downloadMonthlyPDF()" class="bg-iubspink hover:bg-pink-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+          <span>📄</span>
+          <span>Unduh PDF Bulan Ini</span>
+        </button>
+
+        <button onclick="fillSimulationData()" class="bg-emeraldjabar hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition cursor-pointer" title="Isi contoh nilai agar langsung terlihat grafik & laporannya">
+          ✨ Simulasi
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 sm:gap-2 border-t border-slate-100 bg-slate-50/70">
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-navy text-navy whitespace-nowrap cursor-pointer">
+        📊 Dashboard & Nilai
+      </button>
+      <button data-tab="A" onclick="switchTab('A')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        Komp. A (Kepribadian)
+      </button>
+      <button data-tab="B" onclick="switchTab('B')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        Komp. B (Sosial)
+      </button>
+      <button data-tab="C" onclick="switchTab('C')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        Komp. C (Profesional)
+      </button>
+      <button data-tab="D" onclick="switchTab('D')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        Komp. D (Pancawaluya)
+      </button>
+      <button data-tab="refleksi" onclick="switchTab('refleksi')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        📝 Refleksi Akhir Bulan
+      </button>
+      <button data-tab="arsip" onclick="switchTab('arsip')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy whitespace-nowrap cursor-pointer">
+        🗂️ Arsip & Backup
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= KONTEN UTAMA APLIKASI ================= -->
+  <main id="main-app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Peringatan Butir Kritis (Muncul otomatis jika ada butir ◆ bernilai 1) -->
+    <div id="critical-alert" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-xl shadow-sm flex items-start gap-3">
+      <div class="text-xl">⚠️</div>
+      <div>
+        <h3 class="text-sm font-bold text-red-800">Peringatan Butir Kritis (◆) Terdeteksi!</h3>
+        <p id="critical-alert-text" class="text-xs text-red-700 mt-0.5"></p>
+      </div>
+    </div>
+
+    <!-- TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <!-- Banner Identitas Singkat -->
+      <div class="bg-gradient-to-r from-navy via-[#244675] to-emeraldjabar text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block bg-white/15 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">PKKS Gapura Pancawaluya · Jenjang SMA</span>
+          <h2 class="text-lg sm:text-2xl font-extrabold">Laporan Refleksi Diri — <span id="dash-month-label">November 2026</span></h2>
+          <p class="text-xs sm:text-sm text-slate-200">
+            Kepala Sekolah: <strong>Lisiana Depitasari, S.Pd</strong> · SMA IT Ishlahul Ummah Boarding School Kota Tasikmalaya
+          </p>
+        </div>
+        <div class="flex items-center gap-4 bg-white/10 backdrop-blur px-4 py-3 rounded-xl border border-white/20">
+          <div>
+            <p class="text-[11px] text-slate-200 uppercase tracking-wider font-semibold">Nilai Akhir Tertimbang</p>
+            <div class="flex items-baseline gap-2">
+              <span id="dash-final-score" class="text-3xl font-extrabold">0.00</span>
+              <span class="text-xs text-slate-200">/ 100</span>
+            </div>
+          </div>
+          <div class="h-10 w-px bg-white/25"></div>
+          <div>
+            <p class="text-[11px] text-slate-200 uppercase tracking-wider font-semibold">Predikat</p>
+            <span id="dash-predicate" class="inline-block mt-0.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-white/20 text-white">Belum Dinilai</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Ringkasan Progres per Komponen -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="component-cards-container">
+        <!-- Diisi otomatis via JS -->
+      </div>
+
+      <!-- Grafik & Poin Belum Maksimal -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Grafik Batang Persentase per Bagian -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-navy">Persentase Capaian per Komponen (%)</h3>
+              <p class="text-xs text-slate-500">Perbandingan skor aktual bulan ini terhadap skor maksimal masing-masing komponen.</p>
+            </div>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="componentChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Ringkasan Poin Belum Maksimal -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-navy">Poin Belum Maksimal</h3>
+            <span id="dash-low-count" class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Butir</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Butir berskor <strong>1–2</strong> menjadi prioritas perbaikan bulan berikutnya.</p>
+          <div id="dash-low-list" class="flex-1 space-y-2 overflow-y-auto max-h-56 pr-1">
+            <p class="text-xs text-slate-400 italic text-center py-8">Belum ada data penilaian bulan ini.</p>
+          </div>
+          <button onclick="switchTab('refleksi')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold transition cursor-pointer">
+            Buka Halaman Refleksi Akhir Bulan →
+          </button>
+        </div>
+      </div>
+
+      <!-- Grafik Tren Bulanan -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-sm sm:text-base font-bold text-navy mb-1">Tren Nilai Akhir Refleksi Bulanan (November 2026 – Juni 2027)</h3>
+        <p class="text-xs text-slate-500 mb-4">Memantau perkembangan konsistensi kepemimpinan dari bulan ke bulan.</p>
+        <div class="h-56 relative">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: INSTRUMEN PENILAIAN (A, B, C, D) -->
+    <section id="tab-instrument" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="inst-title" class="text-lg font-extrabold text-navy">Komponen A. Kompetensi Kepribadian</h2>
+          <p id="inst-subtitle" class="text-xs text-slate-500 mt-0.5">Klik rubrik skor 1–4 yang paling sesuai dengan bukti nyata yang dapat ditunjukkan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setFilter('all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white cursor-pointer" data-filter="all">Semua</button>
+          <button onclick="setFilter('unscored')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer" data-filter="unscored">Belum Dinilai</button>
+          <button onclick="setFilter('low')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer" data-filter="low">Skor 1–2</button>
+          <button onclick="setFilter('critical')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer" data-filter="critical">Kritis (◆)</button>
+        </div>
+      </div>
+
+      <div id="instrument-items-container" class="space-y-4">
+        <!-- Diisi otomatis via JS -->
+      </div>
+    </section>
+
+    <!-- TAB: REFLEKSI AKHIR BULAN -->
+    <section id="tab-refleksi" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-navy">Refleksi Akhir Bulan — <span id="ref-month-label">November 2026</span></h2>
+          <p class="text-xs text-slate-500 mt-0.5">Rekap otomatis poin yang belum maksimal (skor 1–2) serta ruang refleksi Kepala Sekolah & Pengawas Pembina.</p>
+        </div>
+        <button onclick="downloadMonthlyPDF()" class="bg-iubspink hover:bg-pink-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition cursor-pointer">
+          <span>📥</span>
+          <span>Download Laporan PDF Bulan Ini</span>
+        </button>
+      </div>
+
+      <!-- Tabel Otomatis Poin Belum Maksimal -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-sm sm:text-base font-bold text-navy mb-3">1. Daftar Poin yang Belum Maksimal (Skor 1 & 2)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-navy border-b border-slate-200">
+                <th class="p-3 font-bold w-24">Kode</th>
+                <th class="p-3 font-bold w-16 text-center">Skor</th>
+                <th class="p-3 font-bold">Indikator Kinerja</th>
+                <th class="p-3 font-bold">Catatan Kendala / Rencana Tindak Lanjut</th>
+              </tr>
+            </thead>
+            <tbody id="ref-low-table-body" class="divide-y divide-slate-100">
+              <!-- Diisi otomatis via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Form Refleksi Kepala Sekolah & Pengawas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-navy flex items-center gap-2">
+            <span>👩‍🏫</span> 2. Refleksi Mandiri Kepala Sekolah
+          </h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kekuatan / Praktik Baik Bulan Ini</label>
+            <textarea id="ref-strengths" rows="3" oninput="saveReflectionText()" placeholder="Tuliskan pencapaian atau pembiasaan positif yang berjalan baik bulan ini..." class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:ring-2 focus:ring-navy/20 focus:border-navy outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kendala Utama yang Dihadapi</label>
+            <textarea id="ref-challenges" rows="3" oninput="saveReflectionText()" placeholder="Tuliskan hambatan yang menyebabkan beberapa butir belum maksimal..." class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:ring-2 focus:ring-navy/20 focus:border-navy outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Prioritas & Rencana Tindak Lanjut Bulan Depan</label>
+            <textarea id="ref-plan" rows="3" oninput="saveReflectionText()" placeholder="Tuliskan langkah konkret perbaikan untuk bulan berikutnya..." class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:ring-2 focus:ring-navy/20 focus:border-navy outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-emeraldjabar flex items-center gap-2">
+            <span>📋</span> 3. Catatan & Rekomendasi Pengawas Pembina
+          </h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Umpan Balik & Arahan Pengawas</label>
+            <textarea id="ref-supervisor" rows="4" oninput="saveReflectionText()" placeholder="Diisi catatan refleksi, umpan balik, atau rekomendasi dari Pengawas Pembina..." class="w-full rounded-xl border border-slate-200 p-3 text-xs focus:ring-2 focus:ring-emeraldjabar/20 focus:border-emeraldjabar outline-none"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+              <input type="text" id="sig-ks-name" value="Lisiana Depitasari, S.Pd" oninput="saveReflectionText()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIP / NIY Kepala Sekolah</label>
+              <input type="text" id="sig-ks-nip" placeholder="Opsional" oninput="saveReflectionText()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengawas Pembina</label>
+              <input type="text" id="sig-pengawas-name" placeholder="Nama lengkap & gelar" oninput="saveReflectionText()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIP Pengawas Pembina</label>
+              <input type="text" id="sig-pengawas-nip" placeholder="NIP Pengawas" oninput="saveReflectionText()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ARSIP & DOWNLOAD PDF PER BULAN -->
+    <section id="tab-arsip" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-extrabold text-navy mb-1">Arsip & Unduh Laporan PDF Bulanan</h2>
+        <p class="text-xs text-slate-500 mb-4">Pilih bulan mana saja di bawah ini untuk melihat ringkasan nilai dan langsung mengunduh laporan PDF resminya.</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-navy border-b border-slate-200">
+                <th class="p-3 font-bold">Periode Bulan</th>
+                <th class="p-3 font-bold text-center">Butir Terisi</th>
+                <th class="p-3 font-bold text-center">Nilai Akhir</th>
+                <th class="p-3 font-bold text-center">Predikat</th>
+                <th class="p-3 font-bold text-center">Aksi Unduh PDF</th>
+              </tr>
+            </thead>
+            <tbody id="archive-table-body" class="divide-y divide-slate-100">
+              <!-- Diisi otomatis via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cadangkan Data JSON -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-bold text-navy">Cadangkan & Pulihkan Data (Backup JSON)</h3>
+          <p class="text-xs text-slate-500">Semua data refleksi tersimpan otomatis di browser Anda. Unduh JSON untuk cadangan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJSON()" class="bg-navy hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">⬇️ Ekspor JSON</button>
+          <label class="bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+            ⬆️ Impor JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button onclick="resetCurrentMonth()" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">🗑️ Reset Bulan Ini</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= AREA KHUSUS CETAK / UNDUH PDF RESMI ================= -->
+  <div id="print-report-area" class="print-only p-4 text-slate-900">
+    <!-- Kop Surat Laporan PDF -->
+    <div class="flex items-center justify-between border-b-4 border-double border-navy pb-3 mb-4">
+      <div id="print-logo-box" class="w-16 h-16 rounded-full border-2 border-iubspink overflow-hidden flex items-center justify-center bg-white">
+        <!-- Disalin otomatis dari header logo -->
+      </div>
+      <div class="flex-1 text-center px-3">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-700">LAPORAN REFLEKSI DIRI KEPALA SEKOLAH</h2>
+        <h1 class="text-lg font-extrabold text-navy">SMA IT ISHLAHUL UMMAH BOARDING SCHOOL</h1>
+        <p class="text-xs font-semibold text-iubspink">Kota Tasikmalaya · Provinsi Jawa Barat</p>
+        <p class="text-[10px] text-slate-600 mt-0.5">Instrumen Penilaian untuk Refleksi Diri (Bagian 3) — PKKS Gapura Pancawaluya</p>
+      </div>
+      <div class="w-16 text-right">
+        <span class="inline-block border border-slate-300 rounded px-2 py-1 text-[10px] font-bold text-slate-700" id="print-month-badge">Nov 2026</span>
+      </div>
+    </div>
+
+    <!-- Identitas -->
+    <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 border border-slate-200 p-3 rounded mb-4">
+      <div><strong>Nama Kepala Sekolah:</strong> <span id="print-ks-name">Lisiana Depitasari, S.Pd</span></div>
+      <div><strong>Periode Refleksi:</strong> <span id="print-month-full">November 2026</span></div>
+      <div><strong>Nilai Akhir Tertimbang:</strong> <span id="print-final-score" class="font-bold text-navy">0.00</span> / 100</div>
+      <div><strong>Predikat:</strong> <span id="print-predicate" class="font-bold">Belum Dinilai</span></div>
+    </div>
+
+    <!-- Tabel Rekap Nilai per Komponen -->
+    <h3 class="text-xs font-bold text-navy uppercase mb-1.5">A. Rekapitulasi Persentase Nilai per Komponen</h3>
+    <table class="w-full text-[11px] border-collapse border border-slate-300 mb-4">
+      <thead>
+        <tr class="bg-slate-100">
+          <th class="border border-slate-300 p-1.5 text-left">Komponen</th>
+          <th class="border border-slate-300 p-1.5 text-center">Jml Butir</th>
+          <th class="border border-slate-300 p-1.5 text-center">Skor Diri</th>
+          <th class="border border-slate-300 p-1.5 text-center">Persentase</th>
+          <th class="border border-slate-300 p-1.5 text-center">Bobot</th>
+          <th class="border border-slate-300 p-1.5 text-center">Nilai Tertimbang</th>
+        </tr>
+      </thead>
+      <tbody id="print-comp-table-body"></tbody>
+    </table>
+
+    <!-- Daftar Poin Belum Maksimal -->
+    <h3 class="text-xs font-bold text-navy uppercase mb-1.5">B. Daftar Poin yang Belum Maksimal (Skor 1 & 2)</h3>
+    <table class="w-full text-[10px] border-collapse border border-slate-300 mb-4">
+      <thead>
+        <tr class="bg-slate-100">
+          <th class="border border-slate-300 p-1.5 w-14 text-center">Kode</th>
+          <th class="border border-slate-300 p-1.5 w-10 text-center">Skor</th>
+          <th class="border border-slate-300 p-1.5 text-left">Indikator Kinerja</th>
+          <th class="border border-slate-300 p-1.5 text-left">Catatan / Rencana Tindak Lanjut</th>
+        </tr>
+      </thead>
+      <tbody id="print-low-table-body"></tbody>
+    </table>
+
+    <!-- Narasi Refleksi -->
+    <div class="space-y-2 mb-6 print-break-inside-avoid">
+      <h3 class="text-xs font-bold text-navy uppercase">C. Narasi Refleksi Mandiri & Rekomendasi Pengawas</h3>
+      <div class="border border-slate-300 p-2.5 rounded text-[10.5px]">
+        <p class="font-bold text-navy">1. Kekuatan / Praktik Baik Bulan Ini:</p>
+        <p id="print-strengths" class="mt-0.5 whitespace-pre-line text-slate-700">-</p>
+      </div>
+      <div class="border border-slate-300 p-2.5 rounded text-[10.5px]">
+        <p class="font-bold text-navy">2. Kendala Utama yang Dihadapi:</p>
+        <p id="print-challenges" class="mt-0.5 whitespace-pre-line text-slate-700">-</p>
+      </div>
+      <div class="border border-slate-300 p-2.5 rounded text-[10.5px]">
+        <p class="font-bold text-navy">3. Prioritas & Rencana Tindak Lanjut Bulan Depan:</p>
+        <p id="print-plan" class="mt-0.5 whitespace-pre-line text-slate-700">-</p>
+      </div>
+      <div class="border border-emerald-700 bg-emerald-50/40 p-2.5 rounded text-[10.5px]">
+        <p class="font-bold text-emerald-900">4. Catatan & Rekomendasi Pengawas Pembina:</p>
+        <p id="print-supervisor" class="mt-0.5 whitespace-pre-line text-slate-700">-</p>
+      </div>
+    </div>
+
+    <!-- Blok Tanda Tangan -->
+    <div class="grid grid-cols-2 gap-8 text-center text-[11px] pt-4 print-break-inside-avoid">
+      <div>
+        <p>Mengetahui,</p>
+        <p class="font-semibold">Pengawas Pembina</p>
+        <div class="h-16"></div>
+        <p class="font-bold underline" id="print-sig-pengawas">______________________________</p>
+        <p class="text-[10px]" id="print-sig-pengawas-nip">NIP. </p>
+      </div>
+      <div>
+        <p>Kota Tasikmalaya, <span id="print-date"></span></p>
+        <p class="font-semibold">Kepala Sekolah</p>
+        <div class="h-16"></div>
+        <p class="font-bold underline" id="print-sig-ks">Lisiana Depitasari, S.Pd</p>
+        <p class="text-[10px]" id="print-sig-ks-nip">NIP. </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= DATA MASTER 45 BUTIR INSTRUMEN BAGIAN 3 =================
+    const MONTHS = [
+      "November 2026", "Desember 2026", "Januari 2027", "Februari 2027",
+      "Maret 2027", "April 2027", "Mei 2027", "Juni 2027"
+    ];
+
+    const COMPONENTS = {
+      A: { name: "Kompetensi Kepribadian", weight: 20, color: "#1B365D", items: 9 },
+      B: { name: "Kompetensi Sosial", weight: 20, color: "#2563EB", items: 9 },
+      C: { name: "Kompetensi Profesional", weight: 20, color: "#7C3AED", items: 14 },
+      D: { name: "Gapura Pancawaluya", weight: 40, color: "#2E5E4E", items: 13 }
+    };
+
+    const INDICATORS = [
+      // KOMPONEN A (9)
+      { code: "A1", comp: "A", critical: true, text: "Bertindak jujur dan bebas konflik kepentingan dalam pengambilan keputusan serta pengadaan barang/jasa sekolah", rubrics: ["Ditemukan praktik tidak jujur atau konflik kepentingan", "Jujur dalam hal pokok, tetapi keputusan sering tidak dijelaskan alasannya", "Jujur dan terbuka; keputusan penting dijelaskan kepada warga sekolah", "Jujur, terbuka, dan mendorong sistem pencegahan (pakta integritas, kanal pengaduan) yang berjalan"] },
+      { code: "A2", comp: "A", critical: false, text: "Menjadi teladan dalam ketaatan beribadah, disiplin, dan kepatuhan pada aturan serta kode etik", rubrics: ["Sering melanggar aturan/disiplin kerja", "Disiplin pada hal tertentu, belum konsisten", "Disiplin dan taat aturan secara konsisten", "Disiplin konsisten dan nyata menjadi rujukan teladan bagi guru dan murid"] },
+      { code: "A3", comp: "A", critical: false, text: "Mengendalikan emosi dan menghargai keberagaman agama, suku, budaya, dan kondisi warga sekolah", rubrics: ["Reaktif, pernah bersikap diskriminatif", "Umumnya tenang, kadang reaktif saat tekanan", "Tenang, adil, dan menghargai perbedaan", "Tenang di situasi sulit dan aktif membangun sikap saling menghargai di sekolah"] },
+      { code: "A4", comp: "A", critical: false, text: "Menyusun dan melaksanakan rencana pengembangan diri berdasarkan hasil refleksi/penilaian kinerja", rubrics: ["Tidak ada rencana pengembangan diri", "Ada rencana, tetapi belum dilaksanakan", "Rencana dilaksanakan sebagian besar", "Rencana dilaksanakan penuh dan hasilnya diterapkan di sekolah"] },
+      { code: "A5", comp: "A", critical: false, text: "Aktif dalam komunitas belajar/forum kepala sekolah (KKKS/MKKS) dan berbagi praktik baik", rubrics: ["Tidak terlibat", "Hadir sesekali, pasif", "Aktif dan rutin terlibat", "Menjadi narasumber/penggerak dan praktik baiknya diadopsi sekolah lain"] },
+      { code: "A6", comp: "A", critical: false, text: "Menerima umpan balik dan melakukan refleksi untuk perbaikan kepemimpinan", rubrics: ["Menolak umpan balik", "Menerima, tetapi tidak ditindaklanjuti", "Menerima dan menindaklanjuti sebagian besar", "Meminta umpan balik secara aktif dan perbaikannya terdokumentasi"] },
+      { code: "A7", comp: "A", critical: false, text: "Memimpin siklus penjaminan mutu internal: menetapkan standar mutu sekolah, melaksanakan, mengevaluasi, dan meningkatkannya bersama warga sekolah", rubrics: ["Belum ada komitmen mutu", "Ada dokumen, belum dipahami warga sekolah", "Dipahami dan dijalankan sebagian besar warga", "Menjadi budaya kerja yang dipantau dan dievaluasi rutin"] },
+      { code: "A8", comp: "A", critical: false, text: "Mengambil keputusan dengan mengutamakan kepentingan dan kesejahteraan murid", rubrics: ["Keputusan tidak mempertimbangkan murid", "Murid dipertimbangkan pada sebagian keputusan", "Kepentingan murid menjadi pertimbangan utama", "Murid dilibatkan dan dampak keputusan pada murid dievaluasi"] },
+      { code: "A9", comp: "A", critical: false, text: "Bertanggung jawab atas hasil kerja dan menjalankan tugas dengan etos kerja tinggi", rubrics: ["Banyak tugas terbengkalai", "Tugas selesai, sering terlambat", "Tugas selesai tepat waktu", "Tugas selesai tepat waktu dengan hasil melampaui target"] },
+
+      // KOMPONEN B (9)
+      { code: "B1", comp: "B", critical: false, text: "Menyampaikan informasi dan kebijakan secara jelas, tepat waktu, dan melalui saluran yang terjangkau semua warga sekolah", rubrics: ["Informasi sering tidak sampai/terlambat", "Informasi sampai, tetapi tidak jelas atau satu arah", "Informasi jelas, tepat waktu, ada ruang tanya", "Komunikasi dua arah rutin dan warga sekolah merasa terinformasi"] },
+      { code: "B2", comp: "B", critical: false, text: "Melibatkan guru dan tenaga kependidikan dalam perencanaan dan pengambilan keputusan", rubrics: ["Keputusan diambil sepihak", "Dilibatkan sebatas formalitas", "Dilibatkan secara nyata pada keputusan utama", "Partisipasi menjadi mekanisme tetap dan usulan warga ditindaklanjuti"] },
+      { code: "B3", comp: "B", critical: false, text: "Mengelola perbedaan pendapat dan konflik secara adil dan solutif", rubrics: ["Konflik dibiarkan/memburuk", "Ditangani, tetapi tidak tuntas", "Ditangani tuntas dan adil", "Konflik dicegah lewat mekanisme dialog dan iklim kerja harmonis"] },
+      { code: "B4", comp: "B", critical: false, text: "Menjalin kerja sama tertulis dengan mitra strategis SMA (PT, puskesmas, BNN/kepolisian, instansi, DUDI, alumni)", rubrics: ["Tidak ada kemitraan", "Ada kemitraan, tidak aktif", "Kemitraan aktif dengan beberapa mitra", "Kemitraan aktif, beragam, dan berdampak pada layanan murid"] },
+      { code: "B5", comp: "B", critical: false, text: "Berperan aktif dalam MKKS SMA, forum Cabang Dinas Pendidikan, dan jejaring profesi", rubrics: ["Tidak terlibat", "Terlibat pasif", "Aktif berkontribusi", "Menggerakkan kolaborasi lintas sekolah di wilayah KCD"] },
+      { code: "B6", comp: "B", critical: false, text: "Menggerakkan partisipasi komite dan masyarakat sesuai aturan, tanpa pungutan yang memberatkan", rubrics: ["Partisipasi minim atau ada pungutan bermasalah", "Partisipasi terbatas pada hadir rapat", "Partisipasi aktif dan sesuai aturan", "Partisipasi luas, transparan, dan berdampak pada program sekolah"] },
+      { code: "B7", comp: "B", critical: true, text: "Menyelenggarakan Budaya Sekolah Aman dan Nyaman (Permendikdasmen 6/2026) & kanal pelaporan kekerasan/perundungan", rubrics: ["Belum ada program dan mekanisme", "Ada dokumen, belum berjalan", "Program dan mekanisme berjalan, kasus ditangani", "Pencegahan rutin melibatkan murid, guru, orang tua; iklim keamanan membaik"] },
+      { code: "B8", comp: "B", critical: false, text: "Memberi layanan ramah dan non-diskriminatif bagi murid berkebutuhan khusus dan latar belakang beragam", rubrics: ["Ada penolakan/diskriminasi", "Diterima, layanan belum disesuaikan", "Layanan disesuaikan untuk sebagian besar kebutuhan", "Layanan inklusif terencana dan dipantau perkembangannya"] },
+      { code: "B9", comp: "B", critical: false, text: "Bersikap responsif terhadap keluhan dan aspirasi warga sekolah serta masyarakat", rubrics: ["Keluhan diabaikan", "Ditanggapi lambat", "Ditanggapi dan ditindaklanjuti", "Tindak lanjut cepat, tercatat, dan dilaporkan kembali"] },
+
+      // KOMPONEN C (14)
+      { code: "C1", comp: "C", critical: false, text: "Merumuskan visi, misi, dan tujuan secara partisipatif berbasis Rapor Pendidikan & konteks sekolah", rubrics: ["Visi-misi tidak ada/usang dan tidak dipahami", "Ada, tetapi disusun sepihak dan kurang dipahami", "Disusun partisipatif berbasis data dan dipahami sebagian besar", "Ditinjau berkala, menjadi rujukan seluruh program dan kelas"] },
+      { code: "C2", comp: "C", critical: false, text: "Menumbuhkan budaya belajar murid melalui program literasi, numerasi, dan pembiasaan membaca", rubrics: ["Belum ada upaya", "Kegiatan insidental", "Program literasi-numerasi rutin berjalan", "Budaya belajar terlihat harian dan capaian Rapor Pendidikan membaik"] },
+      { code: "C3", comp: "C", critical: false, text: "Menyediakan ruang dan sumber belajar (perpustakaan, lab, pojok baca, digital) yang terawat & dimanfaatkan", rubrics: ["Sumber belajar minim", "Tersedia, jarang digunakan", "Tersedia dan digunakan", "Dikembangkan bersama dan dimanfaatkan optimal"] },
+      { code: "C4", comp: "C", critical: false, text: "Memastikan iklim kelas aman secara psikologis, partisipatif, dan dipantau melalui survei", rubrics: ["Iklim kelas tidak aman; murid takut berpendapat", "Aman, tetapi murid pasif dan belum dipantau", "Aman dan ramah; murid aktif bertanya dan berpendapat", "Murid merasa aman (terbukti survei) dan hasil survei ditindaklanjuti"] },
+      { code: "C5", comp: "C", critical: false, text: "Memimpin penyusunan/peninjauan KOSP SMA, mapel pilihan XI–XII berbasis minat & layanan BK peminatan", rubrics: ["KOSP tidak ada/salinan sekolah lain", "Ada, belum kontekstual; mapel tanpa pemetaan minat", "Kontekstual; mapel berdasarkan minat & didukung BK", "Ditinjau tiap tahun; pilihan mapel & layanan BK terpadu"] },
+      { code: "C6", comp: "C", critical: false, text: "Melaksanakan supervisi/observasi pembelajaran terencana dan memberi umpan balik", rubrics: ["Tidak melakukan supervisi", "Supervisi administratif saja", "Terencana dengan umpan balik", "Supervisi berlanjut pada pendampingan dan peningkatan praktik guru"] },
+      { code: "C7", comp: "C", critical: false, text: "Mendorong pembelajaran mendalam (Permendikdasmen 13/2025) untuk 8 dimensi profil lulusan", rubrics: ["Pembelajaran didominasi ceramah & latihan soal", "Sebagian kecil guru menerapkan", "Sebagian besar guru menerapkan termasuk projek lintas mapel", "Diterapkan luas & berdampak pada penalaran dan hasil belajar"] },
+      { code: "C8", comp: "C", critical: false, text: "Menggunakan Rapor Pendidikan, TKA, dan asesmen sekolah untuk PBD dalam RKS/RKT dan RKAS", rubrics: ["Data tidak digunakan; RKS/RKAS tidak tersedia", "Data dibaca, RKS/RKAS belum selaras prioritas", "Prioritas hasil PBD menjadi dasar RKS/RKT dan RKAS", "Program berbasis data dipantau, direvisi, dan capaian meningkat"] },
+      { code: "C9", comp: "C", critical: true, text: "Mengelola keuangan (BOSP dan sumber lain) secara transparan dan akuntabel", rubrics: ["Ada temuan serius", "Laporan terlambat/tidak lengkap", "Tepat waktu dan lengkap", "Tepat waktu, dipublikasikan, tanpa temuan"] },
+      { code: "C10", comp: "C", critical: false, text: "Mengelola & mengembangkan SDM sebagai Pejabat Penilai Kinerja guru", rubrics: ["Pembagian tugas tidak adil", "Sesuai aturan, pengembangan minim", "Adil dan ada program pengembangan", "Berbasis kebutuhan dan berdampak pada kinerja guru"] },
+      { code: "C11", comp: "C", critical: false, text: "Mengelola sarpras dan administrasi (Dapodik, aset, persuratan) tertib dan mutakhir", rubrics: ["Tidak tertib", "Tertib sebagian", "Tertib dan mutakhir", "Tertib, digital, dan mudah diakses"] },
+      { code: "C12", comp: "C", critical: false, text: "Melibatkan orang tua, PT, alumni, dan masyarakat dalam dukungan belajar, studi lanjut & karier", rubrics: ["Tidak ada pelibatan", "Pelibatan sesekali (saat rapor saja)", "Pelibatan rutin dan terencana dalam program BK", "Kemitraan aktif & data penelusuran lulusan dipakai perbaikan"] },
+      { code: "C13", comp: "C", critical: false, text: "Mengembangkan inovasi program/layanan, teknologi digital, koding & kecerdasan artifisial etis", rubrics: ["Tidak ada inovasi", "Ide inovasi belum dijalankan", "Inovasi berjalan", "Inovasi berdampak dan direplikasi"] },
+      { code: "C14", comp: "C", critical: false, text: "Menumbuhkan jiwa kewirausahaan murid melalui projek kreatif atau unit usaha sekolah", rubrics: ["Tidak ada", "Rencana saja", "Berjalan dan melibatkan murid", "Berkelanjutan, melibatkan mitra, & bermanfaat"] },
+
+      // KOMPONEN D (13)
+      { code: "D1", comp: "D", critical: false, text: "Memastikan sarpras, khususnya toilet murid, bersih, memadai, dan terpelihara (Langkah 1)", rubrics: ["Toilet/kelas tidak layak dan belum ada rencana perbaikan", "Sarana tersedia, kebersihan/pemeliharaan tidak terjaga", "Umumnya baik, satu aspek belum memadai", "Toilet bersih memadai, kelas terpelihara & terencana"] },
+      { code: "D2", comp: "D", critical: false, text: "Meningkatkan mutu guru adaptif tumbuh kembang murid: IHT Pancawaluya, kombel, disiplin positif (Langkah 2)", rubrics: ["Belum ada pengembangan guru terkait karakter", "Diikuti sebagian guru, belum tampak di kelas", "Berjalan baik, praktik kelas belum merata", "Berkelanjutan luas & tampak dalam praktik kelas/modul"] },
+      { code: "D3", comp: "D", critical: true, text: "Meniadakan piknik berkedok study tour & menggantinya dengan kegiatan kokurikuler inovatif (Langkah 3)", rubrics: ["Masih ada piknik berkedok study tour (otomatis skor 1)", "Tanpa study tour, kegiatan pengganti baru rencana", "Pengganti berjalan, belum semua jenjang/produk", "Terprogram, semua jenjang, menghasilkan karya & refleksi"] },
+      { code: "D4", comp: "D", critical: true, text: "Pelepasan kelas XII di sekolah, tanpa pungutan wajib, sederhana, bermakna akademik (Langkah 4)", rubrics: ["Di luar sekolah atau ada pungutan wajib (otomatis skor 1)", "Di sekolah tanpa pungutan, tapi berlebihan", "Di sekolah tanpa pungutan, belum bermakna akademik", "Tidak ada acara / di sekolah, tanpa pungutan, sederhana, bermakna"] },
+      { code: "D5", comp: "D", critical: false, text: "Membiasakan membawa bekal, hemat jajan, menabung & pengelolaan MBG aman (Langkah 5)", rubrics: ["Belum ada program", "Program ada, partisipasi rendah, MBG belum ber-SOP", "Tiga aspek berjalan; satu aspek masih lemah", "Bekal/menabung membudaya, MBG aman, edukasi gizi & keuangan"] },
+      { code: "D6", comp: "D", critical: false, text: "Menegakkan tertib berkendara: murid tanpa SIM tidak membawa motor (Langkah 6)", rubrics: ["Belum ada aturan atau pembiaran", "Aturan ada, pelanggaran sering ditemukan", "Aturan berjalan; pelanggaran jarang & ditindaklanjuti", "Surat pernyataan lengkap, tidak ada pelanggaran, moda aman didorong"] },
+      { code: "D7", comp: "D", critical: false, text: "Menguatkan disiplin & wawasan kebangsaan: Pramuka, Paskibra, PMR, upacara, OSIS/MPK (Langkah 7)", rubrics: ["Ekskul kebangsaan tidak berjalan", "Kegiatan ada tetapi tidak rutin", "Rutin, peran OSIS/MPK atau capaian belum tampak", "Rutin, digerakkan OSIS/MPK, menghasilkan capaian"] },
+      { code: "D8", comp: "D", critical: true, text: "Membina murid berperilaku khusus tanpa kekerasan dengan persetujuan orang tua (Langkah 8)", rubrics: ["Dibiarkan atau ada kekerasan/mempermalukan (otomatis skor 1)", "Penanganan reaktif & insidental", "Sesuai prosedur tanpa kekerasan, belum ada pendampingan lanjutan", "Deteksi dini, persetujuan ortu, lintas pihak, kasus menurun"] },
+      { code: "D9", comp: "D", critical: false, text: "Menguatkan moralitas & spiritualitas melalui AKPK, ibadah, doa, dan toleransi (Langkah 9)", rubrics: ["Belum berjalan", "Kegiatan ada tetapi tidak rutin", "Rutin, belum menjangkau semua agama/melibatkan ortu", "Menjangkau semua agama, rutin, toleran, ortu terlibat"] },
+      { code: "D10", comp: "D", critical: false, text: "Menggerakkan pemilahan & pengolahan sampah (Zero Waste/bank sampah/kompos/maggot/daur ulang)", rubrics: ["Sampah tidak dipilah & berserakan", "Tempat sampah terpilah ada, pemilahan belum benar", "Pemilahan benar & diolah, volume belum tercatat", "Terpilah benar, diolah, pengurangan dibuktikan data"] },
+      { code: "D11", comp: "D", critical: false, text: "Kegiatan bersih rutin menjangkau radius 100 m & melibatkan warga sekitar", rubrics: ["Tidak ada kegiatan bersih rutin", "Kerja bakti hanya di dalam sekolah/tidak rutin", "Mencakup radius 100 m, belum libatkan warga sekitar", "Terjadwal, radius 100 m, rutin, libatkan warga, lingkungan bersih"] },
+      { code: "D12", comp: "D", critical: false, text: "Penghijauan Gerakan Green School: tanam, rawat terjadwal, dan sumber belajar", rubrics: ["Belum ada penghijauan", "Sudah menanam, tidak dirawat terjadwal", "Terawat hidup baik, belum dipakai belajar", "Terencana, terawat hidup tinggi, dipakai sumber belajar"] },
+      { code: "D13", comp: "D", critical: false, text: "Diet plastik sekali pakai: aturan tertulis, tumbler/misting, kantin bebas plastik & terukur", rubrics: ["Belum ada upaya", "Sebatas imbauan, sedikit membawa tumbler", "Aturan dipatuhi & kantin berubah, penurunan belum diukur", "Diatur, dipatuhi mayoritas, kantin bebas plastik, terukur"] }
+    ];
+
+    // ================= STATE & STORAGE =================
+    const STORAGE_KEY = "pkks_iubs_refleksi_v1";
+    const LOGO_KEY = "pkks_iubs_logo_v1";
+    let currentMonth = MONTHS[0];
+    let currentTab = "dashboard";
+    let currentFilter = "all";
+    let compChart = null;
+    let trendChart = null;
+
+    function getAllData() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAllData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getMonthData(month = currentMonth) {
+      const all = getAllData();
+      if (!all[month]) {
+        all[month] = {
+          scores: {},
+          notes: {},
+          reflection: {
+            strengths: "",
+            challenges: "",
+            plan: "",
+            supervisor: "",
+            ksName: "Lisiana Depitasari, S.Pd",
+            ksNip: "",
+            pengawasName: "",
+            pengawasNip: ""
+          }
+        };
+      }
+      return all[month];
+    }
+
+    function saveMonthData(mData, month = currentMonth) {
+      const all = getAllData();
+      all[month] = mData;
+      saveAllData(all);
+    }
+
+    // ================= LOGO UPLOAD (Tanpa hardcoded base64) =================
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        localStorage.setItem(LOGO_KEY, dataUrl);
+        applySavedLogo();
+        showToast("Logo sekolah berhasil diperbarui!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applySavedLogo() {
+      const saved = localStorage.getItem(LOGO_KEY);
+      const svg = document.getElementById("default-logo-svg");
+      const img = document.getElementById("custom-logo-img");
+      if (saved) {
+        svg.classList.add("hidden");
+        img.src = saved;
+        img.classList.remove("hidden");
+      } else {
+        svg.classList.remove("hidden");
+        img.classList.add("hidden");
+      }
+      // Salin ke area cetak
+      const printLogo = document.getElementById("print-logo-box");
+      if (printLogo) {
+        printLogo.innerHTML = document.getElementById("header-logo-container").innerHTML;
+      }
+    }
+
+    // ================= PERHITUNGAN NILAI =================
+    function calculateStats(month = currentMonth) {
+      const mData = getMonthData(month);
+      let compStats = {};
+      let finalScore = 0;
+      let totalScored = 0;
+      let criticalFail = [];
+      let lowItems = [];
+
+      Object.keys(COMPONENTS).forEach(k => {
+        const c = COMPONENTS[k];
+        const items = INDICATORS.filter(i => i.comp === k);
+        let sum = 0;
+        let count = 0;
+        items.forEach(item => {
+          const s = mData.scores[item.code];
+          if (s) {
+            sum += s;
+            count++;
+            totalScored++;
+            if (item.critical && s === 1) criticalFail.push(item.code);
+            if (s <= 2) lowItems.push({ ...item, score: s, note: mData.notes[item.code] || "" });
+          }
+        });
+        const max = items.length * 4;
+        const pct = max > 0 ? (sum / max) * 100 : 0;
+        const weighted = (pct * c.weight) / 100;
+        compStats[k] = { sum, count, max, pct, weighted, total: items.length };
+        finalScore += weighted;
+      });
+
+      let predicate = "Belum Dinilai";
+      let predClass = "bg-slate-200 text-slate-700";
+      if (totalScored > 0) {
+        if (finalScore >= 87.5) { predicate = "Sangat Baik"; predClass = "bg-emerald-100 text-emerald-800"; }
+        else if (finalScore >= 75.0) { predicate = "Baik"; predClass = "bg-blue-100 text-blue-800"; }
+        else if (finalScore >= 62.5) { predicate = "Butuh Perbaikan"; predClass = "bg-amber-100 text-amber-800"; }
+        else if (finalScore >= 50.0) { predicate = "Kurang"; predClass = "bg-orange-100 text-orange-800"; }
+        else { predicate = "Sangat Kurang"; predClass = "bg-red-100 text-red-800"; }
+
+        if (criticalFail.length > 0 && finalScore >= 75.0) {
+          predicate = "Butuh Perbaikan (Kritis ◆)";
+          predClass = "bg-red-100 text-red-800";
+        }
+      }
+
+      return { compStats, finalScore, totalScored, criticalFail, lowItems, predicate, predClass };
+    }
+
+    // ================= NAVIGASI & RENDERING =================
+    function init() {
+      const sel = document.getElementById("month-selector");
+      sel.innerHTML = MONTHS.map(m => `<option value="${m}">${m}</option>`).join("");
+      sel.value = currentMonth;
+      applySavedLogo();
+      renderAll();
+    }
+
+    function changeMonth(m) {
+      currentMonth = m;
+      renderAll();
+      showToast(`Beralih ke periode ${m}`);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle("border-navy", isActive);
+        btn.classList.toggle("text-navy", isActive);
+        btn.classList.toggle("font-bold", isActive);
+        btn.classList.toggle("border-transparent", !isActive);
+        btn.classList.toggle("text-slate-600", !isActive);
+      });
+
+      document.getElementById("tab-dashboard").classList.toggle("hidden", tab !== "dashboard");
+      document.getElementById("tab-instrument").classList.toggle("hidden", !["A", "B", "C", "D"].includes(tab));
+      document.getElementById("tab-refleksi").classList.toggle("hidden", tab !== "refleksi");
+      document.getElementById("tab-arsip").classList.toggle("hidden", tab !== "arsip");
+
+      if (["A", "B", "C", "D"].includes(tab)) renderInstrument(tab);
+      if (tab === "dashboard") renderDashboard();
+      if (tab === "refleksi") renderReflectionTab();
+      if (tab === "arsip") renderArchiveTab();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        const active = b.dataset.filter === f;
+        b.classList.toggle("bg-navy", active);
+        b.classList.toggle("text-white", active);
+      });
+      renderInstrument(currentTab);
+    }
+
+    function renderAll() {
+      const stats = calculateStats();
+      // Alert butir kritis
+      const alertBox = document.getElementById("critical-alert");
+      if (stats.criticalFail.length > 0) {
+        alertBox.classList.remove("hidden");
+        document.getElementById("critical-alert-text").textContent =
+          `Butir kritis berikut bernilai 1: ${stats.criticalFail.join(", ")}. Predikat akhir otomatis dibatasi maksimal Butuh Perbaikan hingga butir tersebut diperbaiki.`;
+      } else {
+        alertBox.classList.add("hidden");
+      }
+
+      if (currentTab === "dashboard") renderDashboard();
+      if (["A", "B", "C", "D"].includes(currentTab)) renderInstrument(currentTab);
+      if (currentTab === "refleksi") renderReflectionTab();
+      if (currentTab === "arsip") renderArchiveTab();
+    }
+
+    function renderDashboard() {
+      const stats = calculateStats();
+      document.getElementById("dash-month-label").textContent = currentMonth;
+      document.getElementById("dash-final-score").textContent = stats.finalScore.toFixed(2);
+      const predEl = document.getElementById("dash-predicate");
+      predEl.textContent = stats.predicate;
+
+      // Component cards
+      const container = document.getElementById("component-cards-container");
+      container.innerHTML = Object.keys(COMPONENTS).map(k => {
+        const c = COMPONENTS[k];
+        const s = stats.compStats[k];
+        return `
+          <div onclick="switchTab('${k}')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-navy/40 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md text-white" style="background:${c.color}">Komp. ${k}</span>
+              <span class="text-[11px] font-semibold text-slate-500">Bobot ${c.weight}%</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-800 truncate">${c.name}</h4>
+            <div class="flex items-baseline justify-between mt-2">
+              <span class="text-xl font-extrabold text-navy">${s.pct.toFixed(1)}%</span>
+              <span class="text-[11px] text-slate-500">${s.count}/${s.total} butir</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width:${s.pct}%; background:${c.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Low items list
+      document.getElementById("dash-low-count").textContent = `${stats.lowItems.length} Butir`;
+      const lowList = document.getElementById("dash-low-list");
+      if (stats.lowItems.length === 0) {
+        lowList.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-8">${stats.totalScored === 0 ? "Belum ada data penilaian bulan ini." : "Mantap! Tidak ada butir berskor 1–2."}</p>`;
+      } else {
+        lowList.innerHTML = stats.lowItems.map(item => `
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold text-navy">${item.code}${item.critical ? " ◆" : ""}</span>
+              <p class="text-[11px] text-slate-700 line-clamp-2">${item.text}</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${item.score === 1 ? "bg-red-100 text-red-700" : "bg-amber-200 text-amber-900"}">Skor ${item.score}</span>
+          </div>
+        `).join("");
+      }
+
+      renderCharts(stats);
+    }
+
+    function renderCharts(stats) {
+      // Bar Chart
+      const ctx1 = document.getElementById("componentChart").getContext("2d");
+      if (compChart) compChart.destroy();
+      compChart = new Chart(ctx1, {
+        type: "bar",
+        data: {
+          labels: ["Komp. A (Kepribadian)", "Komp. B (Sosial)", "Komp. C (Profesional)", "Komp. D (Pancawaluya)"],
+          datasets: [{
+            label: "Persentase Nilai (%)",
+            data: ["A", "B", "C", "D"].map(k => Number(stats.compStats[k].pct.toFixed(1))),
+            backgroundColor: ["#1B365D", "#2563EB", "#7C3AED", "#2E5E4E"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Trend Chart
+      const ctx2 = document.getElementById("trendChart").getContext("2d");
+      if (trendChart) trendChart.destroy();
+      const trendValues = MONTHS.map(m => Number(calculateStats(m).finalScore.toFixed(2)));
+      trendChart = new Chart(ctx2, {
+        type: "line",
+        data: {
+          labels: MONTHS.map(m => m.replace(" 202", " '2")),
+          datasets: [{
+            label: "Nilai Akhir Tertimbang",
+            data: trendValues,
+            borderColor: "#D81B60",
+            backgroundColor: "rgba(216, 27, 96, 0.12)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 5,
+            pointBackgroundColor: "#D81B60"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderInstrument(compKey) {
+      const comp = COMPONENTS[compKey];
+      document.getElementById("inst-title").textContent = `Komponen ${compKey}. ${comp.name} (Bobot ${comp.weight}%)`;
+      const mData = getMonthData();
+      let items = INDICATORS.filter(i => i.comp === compKey);
+
+      if (currentFilter === "unscored") items = items.filter(i => !mData.scores[i.code]);
+      if (currentFilter === "low") items = items.filter(i => mData.scores[i.code] && mData.scores[i.code] <= 2);
+      if (currentFilter === "critical") items = items.filter(i => i.critical);
+
+      const container = document.getElementById("instrument-items-container");
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200">Tidak ada butir pada filter ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const selected = mData.scores[item.code] || 0;
+        const note = mData.notes[item.code] || "";
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5">
+                <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-extrabold text-white" style="background:${comp.color}">${item.code}${item.critical ? " ◆" : ""}</span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800 leading-snug">${item.text}</h3>
+                  ${item.critical ? `<span class="inline-block mt-1 text-[10px] font-bold bg-red-50 text-red-700 px-2 py-0.5 rounded-full">Butir Kritis ◆</span>` : ""}
+                </div>
+              </div>
+              <span class="text-xs font-bold ${selected ? "text-navy" : "text-slate-400"}">${selected ? `Skor Dipilih: ${selected}` : "Belum Dinilai"}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${[1, 2, 3, 4].map(score => {
+                const isSelected = selected === score;
+                const colors = {
+                  1: isSelected ? "border-red-500 bg-red-50 ring-2 ring-red-200" : "border-slate-200 hover:border-red-300",
+                  2: isSelected ? "border-amber-500 bg-amber-50 ring-2 ring-amber-200" : "border-slate-200 hover:border-amber-300",
+                  3: isSelected ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 hover:border-blue-300",
+                  4: isSelected ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 hover:border-emerald-300",
+                };
+                const badgeColors = { 1: "bg-red-600", 2: "bg-amber-500", 3: "bg-blue-600", 4: "bg-emerald-600" };
+                return `
+                  <button onclick="setScore('${item.code}', ${score})" class="rubric-card text-left p-3 rounded-xl border ${colors[score]} cursor-pointer flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold text-white px-2 py-0.5 rounded-md ${badgeColors[score]}">Skor ${score}</span>
+                      ${isSelected ? `<span class="text-xs font-bold text-slate-800">✓</span>` : ""}
+                    </div>
+                    <p class="text-[11px] text-slate-700 leading-relaxed">${item.rubrics[score - 1]}</p>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div>
+              <input type="text" value="${note.replace(/"/g, '&quot;')}" oninput="setNote('${item.code}', this.value)" placeholder="Catatan bukti / link Google Drive / rencana tindak lanjut untuk ${item.code}..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-navy/20 outline-none" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setScore(code, score) {
+      const mData = getMonthData();
+      mData.scores[code] = score;
+      saveMonthData(mData);
+      renderInstrument(currentTab);
+      renderAll();
+    }
+
+    function setNote(code, val) {
+      const mData = getMonthData();
+      mData.notes[code] = val;
+      saveMonthData(mData);
+    }
+
+    function renderReflectionTab() {
+      const mData = getMonthData();
+      const stats = calculateStats();
+      document.getElementById("ref-month-label").textContent = currentMonth;
+
+      const tbody = document.getElementById("ref-low-table-body");
+      if (stats.lowItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400 italic">${stats.totalScored === 0 ? "Belum ada skor yang diisi bulan ini." : "Seluruh butir yang dinilai berada pada skor baik (3–4)."}</td></tr>`;
+      } else {
+        tbody.innerHTML = stats.lowItems.map(item => `
+          <tr>
+            <td class="p-3 font-extrabold text-navy">${item.code}${item.critical ? " ◆" : ""}</td>
+            <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-md font-bold ${item.score === 1 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}">${item.score}</span></td>
+            <td class="p-3 text-slate-700">${item.text}</td>
+            <td class="p-3 text-slate-600">${item.note || "<em class='text-slate-400'>Belum ada catatan</em>"}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("ref-strengths").value = mData.reflection.strengths || "";
+      document.getElementById("ref-challenges").value = mData.reflection.challenges || "";
+      document.getElementById("ref-plan").value = mData.reflection.plan || "";
+      document.getElementById("ref-supervisor").value = mData.reflection.supervisor || "";
+      document.getElementById("sig-ks-name").value = mData.reflection.ksName || "Lisiana Depitasari, S.Pd";
+      document.getElementById("sig-ks-nip").value = mData.reflection.ksNip || "";
+      document.getElementById("sig-pengawas-name").value = mData.reflection.pengawasName || "";
+      document.getElementById("sig-pengawas-nip").value = mData.reflection.pengawasNip || "";
+    }
+
+    function saveReflectionText() {
+      const mData = getMonthData();
+      mData.reflection = {
+        strengths: document.getElementById("ref-strengths").value,
+        challenges: document.getElementById("ref-challenges").value,
+        plan: document.getElementById("ref-plan").value,
+        supervisor: document.getElementById("ref-supervisor").value,
+        ksName: document.getElementById("sig-ks-name").value,
+        ksNip: document.getElementById("sig-ks-nip").value,
+        pengawasName: document.getElementById("sig-pengawas-name").value,
+        pengawasNip: document.getElementById("sig-pengawas-nip").value,
+      };
+      saveMonthData(mData);
+    }
+
+    function renderArchiveTab() {
+      const tbody = document.getElementById("archive-table-body");
+      tbody.innerHTML = MONTHS.map(m => {
+        const s = calculateStats(m);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-bold text-navy">${m}</td>
+            <td class="p-3 text-center">${s.totalScored} / 45</td>
+            <td class="p-3 text-center font-extrabold text-navy">${s.finalScore.toFixed(2)}</td>
+            <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${s.predClass}">${s.predicate}</span></td>
+            <td class="p-3 text-center">
+              <button onclick="downloadMonthlyPDF('${m}')" class="bg-iubspink hover:bg-pink-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                📄 Unduh PDF
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // ================= UNDUH LAPORAN PDF BULANAN =================
+    function downloadMonthlyPDF(targetMonth = currentMonth) {
+      const stats = calculateStats(targetMonth);
+      const mData = getMonthData(targetMonth);
+
+      applySavedLogo();
+      document.getElementById("print-month-badge").textContent = targetMonth.replace(" 202", " '2");
+      document.getElementById("print-month-full").textContent = targetMonth;
+      document.getElementById("print-ks-name").textContent = mData.reflection.ksName || "Lisiana Depitasari, S.Pd";
+      document.getElementById("print-final-score").textContent = stats.finalScore.toFixed(2);
+      document.getElementById("print-predicate").textContent = stats.predicate;
+
+      document.getElementById("print-comp-table-body").innerHTML = Object.keys(COMPONENTS).map(k => {
+        const c = COMPONENTS[k];
+        const s = stats.compStats[k];
+        return `
+          <tr>
+            <td class="border border-slate-300 p-1.5 font-semibold">${k}. ${c.name}</td>
+            <td class="border border-slate-300 p-1.5 text-center">${s.total}</td>
+            <td class="border border-slate-300 p-1.5 text-center">${s.sum} / ${s.max}</td>
+            <td class="border border-slate-300 p-1.5 text-center font-bold">${s.pct.toFixed(1)}%</td>
+            <td class="border border-slate-300 p-1.5 text-center">${c.weight}%</td>
+            <td class="border border-slate-300 p-1.5 text-center font-bold">${s.weighted.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr class="bg-slate-100 font-bold">
+          <td colspan="4" class="border border-slate-300 p-1.5 text-right">TOTAL NILAI AKHIR TERTIMBANG</td>
+          <td class="border border-slate-300 p-1.5 text-center">100%</td>
+          <td class="border border-slate-300 p-1.5 text-center text-navy">${stats.finalScore.toFixed(2)}</td>
+        </tr>
+      `;
+
+      const lowBody = document.getElementById("print-low-table-body");
+      if (stats.lowItems.length === 0) {
+        lowBody.innerHTML = `<tr><td colspan="4" class="border border-slate-300 p-2 text-center italic text-slate-500">Tidak ada butir berskor 1–2 pada periode ${targetMonth}.</td></tr>`;
+      } else {
+        lowBody.innerHTML = stats.lowItems.map(item => `
+          <tr>
+            <td class="border border-slate-300 p-1.5 text-center font-bold">${item.code}${item.critical ? " ◆" : ""}</td>
+            <td class="border border-slate-300 p-1.5 text-center font-bold">${item.score}</td>
+            <td class="border border-slate-300 p-1.5">${item.text}</td>
+            <td class="border border-slate-300 p-1.5">${item.note || "-"}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("print-strengths").textContent = mData.reflection.strengths || "-";
+      document.getElementById("print-challenges").textContent = mData.reflection.challenges || "-";
+      document.getElementById("print-plan").textContent = mData.reflection.plan || "-";
+      document.getElementById("print-supervisor").textContent = mData.reflection.supervisor || "-";
+      document.getElementById("print-sig-ks").textContent = mData.reflection.ksName || "Lisiana Depitasari, S.Pd";
+      document.getElementById("print-sig-ks-nip").textContent = mData.reflection.ksNip ? `NIP. ${mData.reflection.ksNip}` : "NIP. -";
+      document.getElementById("print-sig-pengawas").textContent = mData.reflection.pengawasName || "______________________________";
+      document.getElementById("print-sig-pengawas-nip").textContent = mData.reflection.pengawasNip ? `NIP. ${mData.reflection.pengawasNip}` : "NIP. -";
+      document.getElementById("print-date").textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      // Ubah title sementara agar nama file PDF saat Save as PDF rapi
+      const oldTitle = document.title;
+      document.title = `Laporan_Refleksi_PKKS_${targetMonth.replace(/\s+/g, "_")}_SMA_IT_IUBS`;
+      window.print();
+      setTimeout(() => { document.title = oldTitle; }, 500);
+    }
+
+    // ================= DATA SIMULASI, EKSPOR, IMPOR, RESET =================
+    function fillSimulationData() {
+      const mData = getMonthData();
+      INDICATORS.forEach((item, idx) => {
+        if (idx % 7 === 0) mData.scores[item.code] = 2;
+        else if (idx % 3 === 0) mData.scores[item.code] = 4;
+        else mData.scores[item.code] = 3;
+        if (mData.scores[item.code] <= 2) {
+          mData.notes[item.code] = "Perlu penguatan dokumentasi bukti dan evaluasi bersama tim sekolah bulan depan.";
+        }
+      });
+      mData.reflection.strengths = "Pembiasaan ibadah, disiplin positif, dan lingkungan boarding school berjalan konsisten dengan dukungan penuh dewan guru.";
+      mData.reflection.challenges = "Beberapa butir memerlukan kelengkapan dokumentasi kuantitatif dan pembaruan SOP tertulis secara berkala.";
+      mData.reflection.plan = "Fokus menuntaskan seluruh butir berskor 2 melalui rapat koordinasi tim wakasek dan pengunggahan bukti ke Google Drive.";
+      mData.reflection.supervisor = "Pertahankan budaya mutu yang telah berjalan baik di SMA IT Ishlahul Ummah. Segera tindak lanjuti poin prioritas bulan depan.";
+      saveMonthData(mData);
+      renderAll();
+      showToast(`Data simulasi untuk ${currentMonth} berhasil diisi!`);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(getAllData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Backup_Refleksi_PKKS_SMA_IT_IUBS.json";
+      a.click();
+      showToast("Data backup JSON berhasil diunduh!");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          saveAllData(parsed);
+          renderAll();
+          showToast("Data backup berhasil dipulihkan!");
+        } catch {
+          showToast("File JSON tidak valid!", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetCurrentMonth() {
+      const all = getAllData();
+      delete all[currentMonth];
+      saveAllData(all);
+      renderAll();
+      showToast(`Data periode ${currentMonth} telah direset.`);
+    }
+
+    function showToast(msg, type = "ok") {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-icon").textContent = type === "error" ? "❌" : "✅";
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
